@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Facebook — Akasbi Stream</title>
+<style>body{font:17px "Segoe UI",Tahoma,sans-serif;background:#0d1014;color:#e9edf3;text-align:center;padding:70px 20px}
+h1{font-size:40px;margin:0 0 10px}.ok{color:#2fb478}.err{color:#e5484d}p{max-width:640px;margin:10px auto}small{color:#8c96a8}</style></head>
+<body><h1 class="{{ 'ok' if ok else 'err' }}">{{ '✓' if ok else '✗' }} Akasbi Stream</h1>
+<p>{{ text }}</p>
+<p><small>العودة إلى OBS · Retournez dans OBS · You can close this tab and return to OBS.</small></p>
+<p><small>{{ author }}</small></p></body></html>

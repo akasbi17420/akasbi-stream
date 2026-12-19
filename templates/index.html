@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="{{ author }}">
+<title>Akasbi Stream</title>
+<link rel="stylesheet" href="/static/ui.css">
+<style>:root{--accent:#e5484d;--accent2:#3e7bfa}</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="row1">
+      <div class="brand"><div class="logo">AS</div><div><b>Akasbi Stream</b><small data-i18n="tagline"></small></div></div>
+      <div class="pills">
+        <span id="pObs" class="pill"></span><span id="pLive" class="pill"></span><span id="pRec" class="pill"></span>
+      </div>
+      <select id="langSel" class="lang fit" onchange="L10N.set(this.value)">
+        <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+      </select>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="live" data-i18n="tab_live"></button>
+      <button class="tab" data-tab="settings" data-i18n="tab_settings"></button>
+      <button class="tab" data-tab="log" data-i18n="tab_log"></button>
+    </nav>
+  </header>
+
+  <div class="banner" id="noRec"><span data-i18n="no_rec_banner"></span>
+    <button class="btn" onclick="api('/api/record/start',{}).then(poll)" data-i18n="start_rec_now"></button></div>
+
+  <!-- ===================== LIVE ===================== -->
+  <section class="view active" id="view-live">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span><span data-i18n="s1"></span></h2>
+        <div class="drop" id="drop" onclick="$('poster').click()"><div id="dropTxt" data-i18n="drop"></div><img id="prev" hidden></div>
+        <input type="file" id="poster" accept="image/*,application/pdf" hidden>
+        <button class="btn primary" style="margin-top:10px;width:100%" id="btnDesc" onclick="describe()" data-i18n="write_desc"></button>
+        <div class="msg" id="descMsg"></div>
+        <label data-i18n="live_title"></label><input id="title" maxlength="254">
+        <label data-i18n="live_desc"></label><textarea id="description"></textarea>
+      </div>
+      <div>
+        <div class="card">
+          <h2><span class="n">2</span><span data-i18n="s2"></span></h2>
+          <div class="hint" id="targets" style="margin-bottom:10px"></div>
+          <button class="btn big danger" id="btnGo" onclick="openCheck()" data-i18n="go_live"></button>
+          <button class="btn big" id="btnStop" onclick="$('mStop').style.display='flex'" hidden data-i18n="stop_live"></button>
+          <div class="msg" id="goMsg"></div>
+        </div>
+        <div class="card">
+          <h2>🔵 <span data-i18n="sec_fb"></span></h2>
+          <div class="hint" id="fbUser"></div>
+          <label data-i18n="page"></label>
+          <select id="pageSel" onchange="fbSelect(this.value)"></select>
+          <button class="btn fb" style="margin-top:10px" onclick="fbLogin()" data-i18n="fb_login"></button>
+          <div class="msg" id="fbMsg2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <section class="view" id="view-settings">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2 data-i18n="sec_obs"></h2>
+          <div class="row"><div><label data-i18n="host"></label><input id="obsHost"></div>
+            <div class="fit" style="width:110px"><label data-i18n="port"></label><input id="obsPort"></div></div>
+          <label data-i18n="obs_pw"></label><input id="obsPass" type="password">
+          <button class="btn" style="margin-top:8px" onclick="test('obs','msgObs')" data-i18n="test"></button>
+          <div class="msg" id="msgObs"></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="sec_fb"></h2>
+          <label class="chk"><input type="checkbox" id="fbOn"><span data-i18n="fb_enable"></span></label>
+          <details>
+            <summary data-i18n="fb_app"></summary>
+            <div class="hint" data-i18n="fb_help"></div>
+            <label data-i18n="app_id"></label><input id="fbAppId">
+            <label data-i18n="app_secret"></label><input id="fbSecret" type="password">
+            <label data-i18n="config_id"></label><input id="fbConfigId">
+          </details>
+          <button class="btn" style="margin-top:8px" onclick="test('facebook','msgFb')" data-i18n="test"></button>
+          <div class="msg" id="msgFb"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2 data-i18n="sec_dest"></h2>
+          <div id="dests"></div>
+          <button class="btn" onclick="CFG.destinations.push({name:'RTMP',enabled:true,url:'',key:''});renderDests()" data-i18n="add_dest"></button>
+        </div>
+        <div class="card">
+          <h2 data-i18n="sec_ai"></h2>
+          <label data-i18n="gemini_key"></label><input id="gmKey" type="password">
+          <label data-i18n="model_auto"></label><input id="gmModel">
+        </div>
+        <div class="card">
+          <h2 data-i18n="sec_adv"></h2>
+          <label data-i18n="ffmpeg_path"></label><input id="ffPath" placeholder="C:\ffmpeg\bin\ffmpeg.exe">
+          <label data-i18n="relay_port"></label><input id="relayPort">
+        </div>
+      </div>
+    </div>
+    <button class="btn primary big" onclick="saveCfg(true)" data-i18n="save"></button>
+    <div class="msg" id="msgCfg"></div>
+  </section>
+
+  <!-- ===================== LOG ===================== -->
+  <section class="view" id="view-log"><div class="card"><div id="log"></div></div></section>
+
+  <footer><span data-i18n="footer"></span> <b>{{ author }}</b> · Akasbi Stream v{{ version }} · MIT</footer>
+</div>
+
+<!-- pre-flight -->
+<div class="modal" id="mCheck"><div class="box">
+  <h2 style="margin-top:0" data-i18n="pre_title"></h2>
+  <label class="check big"><input type="checkbox" id="cRec" checked><span data-i18n="pre_rec"></span></label>
+  <label class="check"><input type="checkbox" class="cc"><span data-i18n="pre_scene"></span></label>
+  <label class="check"><input type="checkbox" class="cc"><span data-i18n="pre_audio"></span></label>
+  <label class="check"><input type="checkbox" class="cc"><span data-i18n="pre_text"></span></label>
+  <p class="hint" id="cTargets"></p>
+  <div class="row"><button class="btn" onclick="$('mCheck').style.display='none'" data-i18n="back"></button>
+    <button class="btn danger" onclick="goLive()" data-i18n="go"></button></div>
+</div></div>
+<div class="modal" id="mStop"><div class="box">
+  <h2 style="margin-top:0" data-i18n="stop_title"></h2>
+  <label class="check"><input type="checkbox" id="sRec" checked><span data-i18n="stop_rec_too"></span></label>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="$('mStop').style.display='none'" data-i18n="no"></button>
+    <button class="btn danger" onclick="stopLive()" data-i18n="end"></button></div>
+</div></div>
+
+<script src="/static/strings.js"></script>
+<script src="/static/ui.js"></script>
+<script>
+let CFG = null, posterFile = null, ST = null;
+
+async function loadCfg(){
+  CFG = await api('/api/config');
+  L10N.init(CFG.ui_lang);
+  $('obsHost').value = CFG.obs.host; $('obsPort').value = CFG.obs.port; $('obsPass').value = CFG.obs.password;
+  const fb = CFG.facebook;
+  $('fbOn').checked = fb.enabled; $('fbAppId').value = fb.app_id; $('fbSecret').value = fb.app_secret; $('fbConfigId').value = fb.config_id;
+  $('gmKey').value = CFG.gemini.api_key; $('gmModel').value = CFG.gemini.model;
+  $('ffPath').value = CFG.ffmpeg_path || ''; $('relayPort').value = CFG.relay_port;
+  renderDests(); renderPages(); renderTargets();
+}
+function collect(){
+  Object.assign(CFG.obs, {host: $('obsHost').value.trim(), port: +$('obsPort').value || 4455, password: $('obsPass').value});
+  Object.assign(CFG.facebook, {enabled: $('fbOn').checked, app_id: $('fbAppId').value.trim(),
+    app_secret: $('fbSecret').value.trim(), config_id: $('fbConfigId').value.trim()});
+  Object.assign(CFG.gemini, {api_key: $('gmKey').value.trim(), model: $('gmModel').value.trim()});
+  CFG.ffmpeg_path = $('ffPath').value.trim(); CFG.relay_port = +$('relayPort').value || 1935; CFG.ui_lang = L10N.lang;
+}
+async function saveCfg(show){ collect(); await api('/api/config', CFG); renderTargets(); if(show) msg($('msgCfg'), true, t('saved')); }
+async function test(w, el){ await saveCfg(); const r = await api('/api/test/' + w, {}); msg($(el), r.ok, r.msg); }
+
+function renderDests(){
+  $('dests').innerHTML = CFG.destinations.map((d, i) => `
+    <div class="item">
+      <div class="row"><label class="chk fit" style="margin:0"><input type="checkbox" ${d.enabled ? 'checked' : ''}
+        onchange="CFG.destinations[${i}].enabled=this.checked"></label>
+        <input value="${esc(d.name)}" oninput="CFG.destinations[${i}].name=this.value" placeholder="${t('name')}">
+        <button class="btn fit" onclick="CFG.destinations.splice(${i},1);renderDests()">🗑</button></div>
+      <label>${t('server_url')}</label><input value="${esc(d.url)}" oninput="CFG.destinations[${i}].url=this.value">
+      <label>${t('stream_key')}</label><input type="password" value="${esc(d.key)}" oninput="CFG.destinations[${i}].key=this.value">
+    </div>`).join('');
+}
+function renderTargets(){
+  const tg = []; if(CFG.facebook.enabled) tg.push(t('fb') + (CFG.facebook.pages.find(p => p.id === CFG.facebook.page_id)?.name ? ' — ' + CFG.facebook.pages.find(p => p.id === CFG.facebook.page_id).name : ''));
+  CFG.destinations.filter(d => d.enabled && d.key).forEach(d => tg.push(d.name));
+  $('targets').textContent = t('dest_now') + ' ' + (tg.join(' + ') || '—');
+  return tg;
+}
+function renderPages(){
+  const fb = CFG.facebook;
+  $('fbUser').textContent = fb.user_name ? t('logged_as', {name: fb.user_name}) : t('not_logged');
+  $('pageSel').innerHTML = fb.pages.length ? fb.pages.map(p => `<option value="${p.id}" ${p.id === fb.page_id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')
+    : `<option>${t('login_first')}</option>`;
+}
+window.onLangChange = () => { renderDests(); renderPages(); renderTargets(); poll(); };
+
+/* poster */
+$('poster').onchange = e => setPoster(e.target.files[0]);
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); setPoster(e.dataTransfer.files[0]); };
+function setPoster(f){ if(!f) return; posterFile = f;
+  if(f.type.startsWith('image/')){ $('prev').src = URL.createObjectURL(f); $('prev').hidden = false; $('dropTxt').hidden = true; }
+  else { $('prev').hidden = true; $('dropTxt').hidden = false; $('dropTxt').textContent = '📄 ' + f.name; } }
+async function describe(){
+  if(!posterFile) return msg($('descMsg'), false, t('drop'));
+  await saveCfg(); $('btnDesc').disabled = true; msg($('descMsg'), true, t('reading'));
+  const fd = new FormData(); fd.append('poster', posterFile);
+  const r = await fetch('/api/describe', {method: 'POST', body: fd}).then(r => r.json());
+  $('btnDesc').disabled = false;
+  if(!r.ok) return msg($('descMsg'), false, r.msg);
+  $('title').value = r.title || ''; $('description').value = r.description || ''; msg($('descMsg'), true, t('desc_ready'));
+}
+
+/* facebook */
+async function fbLogin(){
+  await saveCfg(); const r = await api('/api/fb/login', {}); msg($('fbMsg2'), r.ok, r.msg); if(!r.ok) return;
+  const before = JSON.stringify(await api('/api/fb/pages')); let n = 0;
+  const tm = setInterval(async () => { n++; const now = JSON.stringify(await api('/api/fb/pages'));
+    if(now !== before){ clearInterval(tm); await loadCfg(); msg($('fbMsg2'), true, t('logged_ok')); }
+    if(n > 100) clearInterval(tm); }, 3000);
+}
+async function fbSelect(id){ const r = await api('/api/fb/select', {id}); await loadCfg(); msg($('fbMsg2'), r.ok, r.msg); }
+
+/* go live */
+async function openCheck(){
+  await saveCfg(); const tg = renderTargets();
+  $('cTargets').textContent = t('dest_now') + ' ' + (tg.join(' + ') || '—');
+  document.querySelectorAll('.cc').forEach(c => c.checked = false); $('cRec').checked = true;
+  $('mCheck').style.display = 'flex';
+}
+async function goLive(){
+  if([...document.querySelectorAll('.cc')].some(c => !c.checked) && !confirm(t('confirm_unchecked'))) return;
+  const rec = $('cRec').checked; if(!rec && !confirm(t('confirm_norec'))) return;
+  $('mCheck').style.display = 'none'; $('btnGo').disabled = true; msg($('goMsg'), true, t('starting'));
+  const r = await api('/api/golive', {title: $('title').value, description: $('description').value, record: rec});
+  $('btnGo').disabled = false; msg($('goMsg'), r.ok, r.msg); poll();
+}
+async function stopLive(){ $('mStop').style.display = 'none'; msg($('goMsg'), true, t('ending'));
+  const r = await api('/api/stop', {stop_record: $('sRec').checked}); msg($('goMsg'), r.ok, r.msg); poll(); }
+
+/* status */
+async function poll(){
+  let s; try{ s = await api('/api/status'); }catch(e){ return; }
+  watchBoot(s.boot); ST = s; const o = s.obs, live = s.live || (o.connected && o.streaming);
+  $('pObs').className = 'pill ' + (o.connected ? 'on' : ''); $('pObs').textContent = o.connected ? t('obs_on') : t('obs_off');
+  $('pLive').className = 'pill ' + (live ? 'live' : ''); $('pLive').textContent = live ? '● ' + t('live') + ' ' + (o.stream_time || '').split('.')[0] : t('not_live');
+  $('pRec').className = 'pill ' + (o.recording ? 'rec' : ''); $('pRec').textContent = o.recording ? '● ' + t('rec') + ' ' + (o.record_time || '').split('.')[0] : t('not_rec');
+  $('noRec').style.display = (live && o.connected && !o.recording) ? 'flex' : 'none';
+  $('btnGo').hidden = !!s.live; $('btnStop').hidden = !s.live;
+  const L = $('log'), end = L.scrollTop + L.clientHeight >= L.scrollHeight - 5;
+  L.textContent = s.log.join('\n'); if(end) L.scrollTop = L.scrollHeight;
+}
+loadCfg().then(poll); setInterval(poll, 2000);
+</script>
+</body>
+</html>
