@@ -1,0 +1,75 @@
+/* Akasbi OBS add-ons — shared UI  ·  © Mouhssine Akasbi · MIT */
+:root{
+  --bg:#0d1014; --panel:#151a21; --panel2:#1b212a; --line:#262e3a; --txt:#e9edf3; --mut:#8c96a8;
+  --accent:#3e7bfa; --accent2:#c9a44c; --ok:#2fb478; --bad:#e5484d; --warn:#f5a524; --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font:14.5px/1.55 "Segoe UI","Tajawal","Noto Sans Arabic",system-ui,-apple-system,Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}
+.app{max-width:1180px;margin:auto;padding:0 14px 30px}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:rgba(13,16,20,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);margin:0 -14px 14px;padding:10px 14px}
+.top .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.brand b{font-size:16px;letter-spacing:.2px}
+.brand small{display:block;color:var(--mut);font-size:11.5px;margin-top:-2px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;background:#222a35;color:var(--mut);white-space:nowrap}
+.pill.on{background:rgba(47,180,120,.15);color:var(--ok)}
+.pill.live{background:var(--bad);color:#fff;animation:blink 1.4s infinite}
+.pill.rec{background:rgba(229,72,77,.15);color:var(--bad)}
+@keyframes blink{50%{opacity:.6}}
+.lang{width:auto;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tab{background:none;border:0;color:var(--mut);padding:7px 14px;border-radius:8px;cursor:pointer}
+.tab.active{background:var(--panel2);color:var(--txt)}
+.view{display:none}.view.active{display:block}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:130px;resize:vertical}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}.row>.fit{flex:none}
+.chk{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:13.5px;margin:8px 0}
+.btn{border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:#252d39;color:var(--txt);white-space:nowrap}
+.btn:hover{filter:brightness(1.18)}.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.fb{background:#1877f2;color:#fff;width:100%}
+.btn.big{width:100%;font-size:17px;font-weight:700;padding:14px}
+.btn.danger{background:var(--bad);color:#fff}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--txt)}
+.drop img{max-width:100%;max-height:240px;border-radius:6px;display:block;margin:auto}
+.msg{font-size:12.5px;margin-top:6px;min-height:17px}.ok{color:var(--ok)}.err{color:var(--bad)}
+.hint{font-size:12px;color:var(--mut)}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--panel2)}
+details{border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+#log{background:#090b0e;border-radius:8px;padding:10px;font:12px/1.5 Consolas,monospace;height:420px;overflow:auto;
+  direction:ltr;text-align:left;white-space:pre-wrap;color:#aab3c2}
+.banner{display:none;background:var(--bad);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;align-items:center;gap:10px;margin-bottom:12px}
+.banner .btn{background:#fff;color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:20}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,92vw)}
+.check{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.check.big{font-weight:700;color:var(--warn);font-size:16px}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+footer a{color:var(--mut)}
+/* narrow OBS dock */
+@media(max-width:520px){.app{padding:0 8px 20px}.top{margin:0 -8px 10px;padding:8px}.card{padding:12px}.brand small{display:none}}
