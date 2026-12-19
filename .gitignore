@@ -1,0 +1,15 @@
+# secrets - never commit
+config.json
+config.json.tmp
+
+# local environment
+.venv/
+__pycache__/
+*.pyc
+
+# binaries
+ffmpeg/*
+!ffmpeg/README.txt
+
+.DS_Store
+Thumbs.db
